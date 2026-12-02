@@ -86,6 +86,7 @@ const FARBEN=["#b5485d","#c97b3d","#b8962f","#5f8f6b","#4a7fa0","#6a5a9e","#9a4a
 const ADVENT_JAHR = 2026;
 const TEST = location.hash === "#test";
 const KEY = "suesschen-advent-"+ADVENT_JAHR;
+if(location.hash==="#reset"){try{localStorage.removeItem(KEY);}catch(e){} history.replaceState(null,"",location.pathname+location.search);}
 let opened = [];
 try { opened = JSON.parse(localStorage.getItem(KEY)||"[]"); } catch(e){}
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(opened)); }catch(e){} };
