@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventskalender</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
+<link rel="icon" type="image/png" href="icon-192.png?v=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Adventskalender">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#143324">
+<style>
+  :root{--gold:#c9a96a;--gold2:#e6d3a3;--ink:#1a1530;--paper:#fbf6ea}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;color:#efe7d6;min-height:100vh;
+    background:radial-gradient(ellipse at 50% -10%,#2a5a40 0,#143324 55%,#0b1d14 100%);padding:0 0 48px}
+  header{text-align:center;padding:36px 16px 6px}
+  .arc{width:150px;height:76px;margin:0 auto 8px;display:block}
+  .eyebrow{letter-spacing:.35em;text-transform:uppercase;font-size:12px;color:var(--gold)}
+  h1{margin:8px 0 0;font-size:clamp(34px,8vw,56px);font-weight:400;font-style:italic;color:var(--gold2);letter-spacing:.5px}
+  .orn{margin:14px auto;width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  header p{margin:0 auto;max-width:480px;font-size:19px;line-height:1.55;color:#d9d0bd}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:14px;
+    max-width:720px;margin:28px auto;padding:0 18px}
+  .door{aspect-ratio:1;border-radius:6px;cursor:pointer;position:relative;color:var(--gold2);
+    font:500 30px "Cormorant Garamond",Georgia,serif;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
+    border:1px solid rgba(201,169,106,.55);transition:all .25s;overflow:hidden}
+  .door::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c)}
+  .door::before{content:"";position:absolute;inset:4px;border:1px solid rgba(201,169,106,.22);border-radius:3px;pointer-events:none}
+  .door:hover:not(.locked){transform:translateY(-3px);background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04));box-shadow:0 8px 20px rgba(0,0,0,.4)}
+  .door.locked{opacity:.38;cursor:not-allowed}
+  .door.opened{background:linear-gradient(160deg,var(--c),rgba(0,0,0,.25));color:#fff;border-color:var(--gold2)}
+  .door small{position:absolute;top:6px;right:8px;font:12px sans-serif;color:var(--gold)}
+  .door.opened small{color:#fff}
+  .hint{text-align:center;font-style:italic;color:var(--gold);font-size:17px;padding:0 16px}
+  .modal{position:fixed;inset:0;background:rgba(10,8,25,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+  .modal.show{display:flex}
+  .card{background:var(--paper);color:#2d2540;border-radius:4px;max-width:460px;width:100%;padding:28px 24px 24px;
+    box-shadow:0 0 0 1px var(--gold),0 0 0 7px var(--paper),0 0 0 8px var(--gold),0 20px 50px rgba(0,0,0,.6);
+    animation:pop .4s ease;max-height:90vh;overflow:auto;margin:8px}
+  @keyframes pop{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+  .card .day{text-align:center;font-size:12px;letter-spacing:.35em;text-transform:uppercase;color:#9a8247}
+  .card .spruch{font-size:22px;line-height:1.5;text-align:center;margin:14px 4px 20px;font-style:italic}
+  .card .spruch.lang{text-align:left;font-size:19px;font-style:normal;line-height:1.6}
+  .cimg{display:block;width:100%;box-shadow:0 6px 18px rgba(60,40,10,.25)}
+  .card button{display:block;margin:16px auto 0;background:transparent;border:1px solid var(--gold);color:#6b5528;
+    padding:10px 28px;font:600 15px "Cormorant Garamond",Georgia,serif;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:.2s}
+  .card button:hover{background:var(--gold);color:#fff}
+  .msg{font-size:14px;text-align:center;color:#7b7192;margin-top:8px;font-style:italic}
+  #app{display:none}
+  #lock{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:22px;color:#d9d0bd}
+  #lock input{font:20px "Cormorant Garamond",Georgia,serif;padding:10px 14px;border:1px solid #c9a96a;background:rgba(255,255,255,.08);color:#fff;text-align:center;border-radius:4px;width:240px}
+  #lock button{font:600 15px "Cormorant Garamond",Georgia,serif;letter-spacing:.18em;text-transform:uppercase;background:transparent;border:1px solid #c9a96a;color:#e6d3a3;padding:10px 28px;cursor:pointer}
+  #err{font-size:16px;color:#e0a0a0;min-height:20px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="lock"><svg viewBox="0 0 100 100" width="90"><path d="M50 8l9 28 29 1-23 17 8 29-23-17-23 17 8-29-23-17 29-1z" fill="#c9a96a"/></svg><p>Bitte gib das Passwort ein</p><input id="pw" type="password" autocomplete="off" placeholder="Passwort"><button id="go">Öffnen</button><div id="err"></div></div><div id="app"><header>
+  <svg class="arc" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 8l9 28 29 1-23 17 8 29-23-17-23 17 8-29-23-17 29-1z" fill="#c9a96a"/></svg>
+  <div class="eyebrow">Advent 2026</div>
+  <h1 id="h1"></h1>
+  <div class="orn"></div>
+  <p>Vierundzwanzig Türchen bis Weihnachten. Hinter jedem wartet ein kleiner Gedanke für dich.</p>
+</header>
+<div class="grid" id="grid"></div>
+<p class="hint" id="hint"></p>
+</div><div class="modal" id="modal"><div class="card" id="card"></div></div>
+
+<script>
+// ===== HIER BEARBEITEN: Spruch und Gutschein pro Tag =====
+// Das sind Entwürfe zum Anpassen.
+let TUERCHEN=null,META={};const ENC={"s":"2B4KFRNySV/G8ieo0MPoiQ==","i":"G5KM7NYyv8WyHsy9","c":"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","n":600000};
+const FARBEN=["#9b2c2c","#2f6b4a","#a8862a","#7a2e3a","#3d6b5a","#946f26","#8a3b3b"];
+const ADVENT_JAHR = 2026;
+const TEST = location.hash === "#test";
+const KEY = "conny-advent-"+ADVENT_JAHR;
+if(location.hash==="#reset"){try{localStorage.removeItem(KEY);}catch(e){} history.replaceState(null,"",location.pathname+location.search);}
+let opened = [];
+try { opened = JSON.parse(localStorage.getItem(KEY)||"[]"); } catch(e){}
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(opened)); }catch(e){} };
+function isUnlocked(n){ return TEST || new Date() >= new Date(ADVENT_JAHR,11,n); }
+const col = n => FARBEN[(n-1)%7];
+
+const grid = document.getElementById("grid");
+function render(){
+  grid.innerHTML = "";
+  for(let n=1;n<=24;n++){
+    const b = document.createElement("button");
+    const un = isUnlocked(n), op = opened.includes(n);
+    b.className = "door"+(un?"":" locked")+(op?" opened":"");
+    b.style.setProperty("--c",col(n));
+    b.innerHTML = n + (op?"<small>✓</small>":(un?"":"<small>·</small>"));
+    b.onclick = () => openDoor(n);
+    grid.appendChild(b);
+  }
+  const next=[...Array(24).keys()].map(i=>i+1).find(n=>!isUnlocked(n));
+  document.getElementById("hint").textContent = TEST ? "Testmodus: alle Türchen offen." :
+    next ? "Das nächste Türchen öffnet sich am "+next+". Dezember." : "Alle Türchen sind offen. Frohe Weihnachten.";
+}
+const modal=document.getElementById("modal"), card=document.getElementById("card");
+function esc(t){return t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+
+function wrap(ctx,text,x,y,maxW,lh){
+  const words=text.split(" ");let line="";
+  for(const w of words){
+    const t=line?line+" "+w:w;
+    if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,y);line=w;y+=lh;} else line=t;
+  }
+  ctx.fillText(line,x,y);return y;
+}
+function lines(ctx,text,maxW){
+  const out=[];let line="";
+  for(const w of text.split(" ")){const t=line?line+" "+w:w;
+    if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w;}else line=t;}
+  out.push(line);return out;
+}
+const SERIF='"Cormorant Garamond",Georgia,serif';
+function corner(x,cx,cy,sx,sy,c){
+  x.save();x.translate(cx,cy);x.scale(sx,sy);x.strokeStyle=c;x.lineWidth=3;
+  x.beginPath();x.moveTo(0,70);x.lineTo(0,0);x.lineTo(70,0);x.stroke();
+  x.lineWidth=1.5;x.beginPath();x.moveTo(12,58);x.lineTo(12,12);x.lineTo(58,12);x.stroke();
+  x.fillStyle=c;x.beginPath();x.arc(24,24,4,0,7);x.fill();x.restore();
+}
+function couponURL(n){
+  const t=TUERCHEN[n-1],c=col(n),GOLD="#b8955a";
+  const W=1200,H=760,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const x=cv.getContext("2d");
+  const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#fbf6ea");bg.addColorStop(1,"#f3ead6");
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  // linke Farbleiste mit dezentem Muster
+  const side=x.createLinearGradient(0,0,0,H);side.addColorStop(0,c);side.addColorStop(1,"#0f2a1c");
+  x.fillStyle=side;x.fillRect(0,0,230,H);
+  x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=2;
+  for(let i=0;i<7;i++){x.beginPath();x.arc(115,H+40,150+i*34,Math.PI,2*Math.PI);x.stroke();}
+  x.fillStyle="#fff";x.textAlign="center";
+  x.font="500 28px "+SERIF;x.fillText("Nº",115,250);
+  x.font="500 150px "+SERIF;x.fillText(String(n).padStart(2,"0"),115,385);
+  x.font="500 26px "+SERIF;x.fillText("DEZEMBER",115,435);
+  x.fillStyle="rgba(255,255,255,.55)";x.fillRect(75,470,80,2);
+  x.font="italic 24px "+SERIF;x.fillText("Advent",115,515);x.fillText("2026",115,548);
+  // goldener Doppelrahmen
+  x.strokeStyle=GOLD;x.lineWidth=3;x.strokeRect(262,34,W-296,H-68);
+  x.lineWidth=1;x.strokeRect(274,46,W-320,H-92);
+  corner(x,274,46,1,1,GOLD);corner(x,W-34,46,-1,1,GOLD);corner(x,274,H-46,1,-1,GOLD);corner(x,W-34,H-46,-1,-1,GOLD);
+  // kleiner Regenbogen
+  const cx=746;
+  x.fillStyle=GOLD;x.beginPath();
+  for(let i=0;i<10;i++){const r=i%2?20:46,an=-Math.PI/2+i*Math.PI/5;x.lineTo(cx+r*Math.cos(an),135+r*Math.sin(an));}
+  x.closePath();x.fill();
+  // Titel
+  x.fillStyle=GOLD;x.font="600 30px "+SERIF;
+  x.letterSpacing="10px";x.fillText("GUTSCHEIN",cx+5,205);x.letterSpacing="0px";
+  x.fillStyle="#6b5a3a";x.font="italic 40px "+SERIF;x.fillText(META.to,cx,262);
+  x.fillStyle=GOLD;x.fillRect(cx-60,288,120,2);
+  // Haupttext, vertikal zentriert im freien Bereich
+  x.fillStyle="#2d2540";
+  let fs=50,lh=64,ls;
+  do{x.font="500 "+fs+"px "+SERIF;ls=lines(x,t.g,W-470);if(ls.length*lh>270){fs-=3;lh-=4;}}while(ls.length*lh>270&&fs>30);
+  let y=330+(300-ls.length*lh)/2+lh*0.7;
+  ls.forEach((L,i)=>x.fillText(L,cx,y+i*lh));
+  // Fuß
+  x.fillStyle="#8a7a5a";x.font="italic 26px "+SERIF;
+  x.fillText("Einzulösen beim nächsten Besuch.",cx,H-118);
+  x.fillStyle=c;x.font="italic 600 34px "+SERIF;x.fillText(META.from,cx,H-72);
+  return cv.toDataURL("image/png");
+}
+async function downloadCoupon(n){
+  const m=document.getElementById("msg");
+  const hint="Speichern geht hier gerade nicht. Halte das Bild gedrückt (oder Rechtsklick) und speichere es so.";
+  try{
+    const dl=(window.claude&&claude.use)?await claude.use("downloads"):null;
+    if(!dl){
+      const a=document.createElement("a");a.href=couponURL(n);a.download="Gutschein-"+n+".png";
+      document.body.appendChild(a);a.click();a.remove();
+      if(m)m.textContent="Falls nichts gespeichert wurde: Bild gedrückt halten (oder Rechtsklick) und speichern.";return; }
+    const blob=await new Promise(r=>{const c=document.createElement("canvas");
+      const img=new Image();img.onload=()=>{c.width=img.width;c.height=img.height;c.getContext("2d").drawImage(img,0,0);c.toBlob(r,"image/png");};
+      img.src=couponURL(n);});
+    await dl.save({filename:"Gutschein-"+n+".png",data:blob});
+    if(m)m.textContent="Gutschein gespeichert.";
+  }catch(err){
+    if(m)m.textContent=(err&&err.code==="declined")?"":hint;
+  }
+}
+function openDoor(n){
+  if(!isUnlocked(n)){
+    card.innerHTML='<div class="day">Noch nicht</div><div class="spruch">Dieses Türchen öffnet sich am '+n+'. Dezember. Ein kleines bisschen Geduld, '+META.wait+'.</div><button onclick="closeModal()">Okay</button>';
+    modal.classList.add("show");return;
+  }
+  const t=TUERCHEN[n-1];
+  const txt=esc(t.s).replace(/\n/g,"<br>");
+  card.innerHTML=
+    '<div class="day">Türchen '+n+'</div>'+
+    '<div class="spruch'+(t.l?' lang':'')+'">'+(t.l?'':'„')+txt+(t.l?'':'“')+'</div>'+
+    (t.g?'<img class="cimg" alt="Gutschein" src="'+couponURL(n)+'"><button onclick="downloadCoupon('+n+')">Gutschein speichern</button><div class="msg" id="msg"></div>':'')+
+    '<button onclick="closeModal()">Schließen</button>';
+  modal.classList.add("show");
+  if(!opened.includes(n)){opened.push(n);save();}
+  render();
+}
+function closeModal(){modal.classList.remove("show");}
+modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+window.addEventListener("hashchange",()=>location.reload());
+(document.fonts&&document.fonts.load?Promise.all([document.fonts.load('500 40px "Cormorant Garamond"'),document.fonts.load('italic 40px "Cormorant Garamond"'),document.fonts.load('600 40px "Cormorant Garamond"')]).catch(()=>{}):Promise.resolve()).then(render);
+render();
+
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(pw){
+  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(ENC.s),iterations:ENC.n,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(ENC.i)},k,b64(ENC.c));
+  const O=JSON.parse(new TextDecoder().decode(pt));TUERCHEN=O.t;META=O;document.getElementById('h1').textContent=O.h1;
+  document.getElementById("lock").style.display="none";
+  document.getElementById("app").style.display="block";
+  render();
+}
+async function tryPw(pw,auto){
+  const err=document.getElementById("err");
+  err.textContent=auto?"":"Einen Moment ...";
+  try{ await unlock(pw); try{localStorage.setItem("conny-pw",pw);}catch(e){} }
+  catch(e){ err.textContent=auto?"":"Das Passwort stimmt leider nicht."; try{localStorage.removeItem("conny-pw");}catch(x){} }
+}
+document.getElementById("go").onclick=()=>tryPw(document.getElementById("pw").value.trim(),false);
+document.getElementById("pw").addEventListener("keydown",e=>{if(e.key==="Enter")tryPw(e.target.value.trim(),false);});
+try{const p=localStorage.getItem("conny-pw");if(p)tryPw(p,true);}catch(e){}
+</script>
+</body>
+</html>
