@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einladung</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a0a1f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--o:#ff8a1f;--m:#ff3d8b;--c:#2ee6ff;--y:#ffd93d}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Poppins,system-ui,sans-serif;color:#eef0ff;background:#0a0a1f;min-height:100vh;overflow-x:hidden}
+  #fx{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:0 18px 70px}
+  section{background:rgba(14,14,42,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:24px 22px;margin:18px 0}
+  .hero{text-align:center;padding:36px 20px;background:linear-gradient(160deg,rgba(255,61,139,.22),rgba(46,230,255,.12))}
+  .kicker{letter-spacing:.4em;text-transform:uppercase;font-size:13px;color:var(--c)}
+  h1{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(46px,14vw,80px);line-height:1;margin:10px 0 12px;
+    background:linear-gradient(90deg,var(--y),var(--o),var(--m));-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 14px rgba(255,138,31,.55))}
+  .sub{font-size:20px}
+  .sub b{color:var(--y)}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
+  .card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px 6px;font-size:13px;line-height:1.35}
+  .card span{display:block;font-size:24px}
+  .card b{display:block;color:var(--y);font-size:15px}
+  .count{margin-top:20px;font-family:Bungee,sans-serif;color:var(--c);text-shadow:0 0 12px rgba(46,230,255,.6);font-size:18px}
+  h2{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:26px;margin:0 0 12px;color:var(--o);text-shadow:0 0 12px rgba(255,138,31,.45)}
+  p{line-height:1.65;margin:0 0 12px}
+  .sig{color:var(--y);font-weight:600;margin:6px 0 0}
+  .tl{list-style:none;margin:0;padding:0 0 0 22px;border-left:3px solid var(--m)}
+  .tl li{position:relative;margin:0 0 16px;padding-left:14px}
+  .tl li::before{content:"";position:absolute;left:-31px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--y);box-shadow:0 0 10px var(--y)}
+  .tl b{display:block;color:var(--c)}
+  .tips{list-style:none;margin:0;padding:0}
+  .tips li{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1);line-height:1.5}
+  .tips li:last-child{border:0}
+  .rsvp{text-align:center}
+  .btn{display:block;margin:14px auto 0;max-width:340px;padding:15px 20px;border-radius:999px;text-decoration:none;font-weight:600;font-size:17px;color:#0a0a1f;
+    background:linear-gradient(90deg,var(--y),var(--o),var(--m));box-shadow:0 0 22px rgba(255,138,31,.55)}
+  .btn.ghost{background:transparent;color:var(--c);border:2px solid var(--c);box-shadow:none}
+  .soon{color:var(--y)}
+  #lock{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+  #lock h3{font-family:Bungee,sans-serif;font-weight:400;font-size:30px;margin:0;color:var(--y);text-shadow:0 0 14px rgba(255,217,61,.6)}
+  #lock input{font:18px Poppins,sans-serif;padding:12px 16px;border-radius:12px;border:2px solid var(--c);background:rgba(255,255,255,.08);color:#fff;text-align:center;width:250px}
+  #lock button{font:600 17px Poppins,sans-serif;padding:12px 30px;border:0;border-radius:999px;cursor:pointer;color:#0a0a1f;background:linear-gradient(90deg,var(--y),var(--o),var(--m))}
+  #err{min-height:20px;color:#ff9aa8;font-size:15px}
+  #app{display:none}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="lock"><h3>🎆 Einladung 🎆</h3><div>Bitte gib das Passwort ein</div><input id="pw" type="password" autocomplete="off" placeholder="Passwort"><button id="go">Öffnen</button><div id="err"></div></div>
+<main id="app"></main>
+<script>
+const ENC={"s":"RSPxWekdyKBgVpy+scA9CA==","i":"4TEVJ+ervn7uZl81","c":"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","n":600000};
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decrypt(pw){
+  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(ENC.s),iterations:ENC.n,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(ENC.i)},k,b64(ENC.c)));
+}
+function countdown(){
+  const el=document.getElementById("count");if(!el)return;
+  const d=Math.ceil((new Date(2027,0,31,15,0)-new Date())/864e5);
+  el.textContent=d>1?"Noch "+d+" Tage bis zur Party!":d===1?"Morgen ist es so weit!":d===0?"Heute ist die Party!":"Danke fürs Feiern!";
+}
+async function tryPw(pw,auto){
+  const err=document.getElementById("err");err.textContent=auto?"":"Einen Moment ...";
+  try{
+    const html=await decrypt(pw);
+    document.getElementById("app").innerHTML=html;
+    document.getElementById("lock").style.display="none";
+    document.getElementById("app").style.display="block";
+    countdown();burst(innerWidth/2,innerHeight/3,60);
+    try{localStorage.setItem("luis-pw",pw);}catch(e){}
+  }catch(e){err.textContent=auto?"":"Das Passwort stimmt leider nicht.";try{localStorage.removeItem("luis-pw");}catch(x){}}
+}
+document.getElementById("go").onclick=()=>tryPw(document.getElementById("pw").value.trim(),false);
+document.getElementById("pw").addEventListener("keydown",e=>{if(e.key==="Enter")tryPw(e.target.value.trim(),false);});
+try{const p=localStorage.getItem("luis-pw");if(p)tryPw(p,true);}catch(e){}
+
+// Feuerwerk (nur Optik)
+const cv=document.getElementById("fx"),ctx=cv.getContext("2d");
+let W,H,parts=[],rockets=[];
+const COLS=["#ff8a1f","#ff3d8b","#2ee6ff","#ffd93d","#9d6bff","#6dff9a"];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+addEventListener("resize",size);size();
+function burst(x,y,n){
+  if(reduce)n=Math.min(n,20);
+  const col=COLS[Math.random()*COLS.length|0],col2=COLS[Math.random()*COLS.length|0];
+  for(let i=0;i<n;i++){const a=Math.random()*6.283,s=1+Math.random()*4.5;
+    parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,c:Math.random()<.5?col:col2});}
+}
+function launch(){rockets.push({x:W*(.1+Math.random()*.8),y:H,vy:-(6+Math.random()*3),ty:H*(.12+Math.random()*.4)});}
+addEventListener("pointerdown",e=>{burst(e.clientX,e.clientY,50);});
+setInterval(()=>{if(!document.hidden&&rockets.length<3)launch();},reduce?3500:1500);
+function frame(){
+  ctx.fillStyle="rgba(10,10,31,.22)";ctx.fillRect(0,0,W,H);
+  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.y+=r.vy;
+    ctx.fillStyle="#fff";ctx.fillRect(r.x,r.y,2,8);
+    if(r.y<=r.ty){burst(r.x,r.y,70);rockets.splice(i,1);}}
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];
+    p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.985;p.life-=.012;
+    if(p.life<=0){parts.splice(i,1);continue;}
+    ctx.globalAlpha=p.life;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,6.283);ctx.fill();}
+  ctx.globalAlpha=1;requestAnimationFrame(frame);
+}
+ctx.fillStyle="#0a0a1f";ctx.fillRect(0,0,W,H);frame();
+</script>
+</body>
+</html>
