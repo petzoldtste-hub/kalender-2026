@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventskalender</title>
+<style>
+  :root{--gold:#c9a96a;--gold2:#e6d3a3;--ink:#1a1530;--paper:#fbf6ea}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;color:#efe7d6;min-height:100vh;
+    background:radial-gradient(ellipse at 50% -10%,#3a2c63 0,#1a1530 55%,#0f0d20 100%);padding:0 0 48px}
+  header{text-align:center;padding:36px 16px 6px}
+  .arc{width:150px;height:76px;margin:0 auto 8px;display:block}
+  .eyebrow{letter-spacing:.35em;text-transform:uppercase;font-size:12px;color:var(--gold)}
+  h1{margin:8px 0 0;font-size:clamp(34px,8vw,56px);font-weight:400;font-style:italic;color:var(--gold2);letter-spacing:.5px}
+  .orn{margin:14px auto;width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  header p{margin:0 auto;max-width:480px;font-size:19px;line-height:1.55;color:#d9d0bd}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:14px;
+    max-width:720px;margin:28px auto;padding:0 18px}
+  .door{aspect-ratio:1;border-radius:6px;cursor:pointer;position:relative;color:var(--gold2);
+    font:500 30px "Cormorant Garamond",Georgia,serif;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
+    border:1px solid rgba(201,169,106,.55);transition:all .25s;overflow:hidden}
+  .door::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c)}
+  .door::before{content:"";position:absolute;inset:4px;border:1px solid rgba(201,169,106,.22);border-radius:3px;pointer-events:none}
+  .door:hover:not(.locked){transform:translateY(-3px);background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04));box-shadow:0 8px 20px rgba(0,0,0,.4)}
+  .door.locked{opacity:.38;cursor:not-allowed}
+  .door.opened{background:linear-gradient(160deg,var(--c),rgba(0,0,0,.25));color:#fff;border-color:var(--gold2)}
+  .door small{position:absolute;top:6px;right:8px;font:12px sans-serif;color:var(--gold)}
+  .door.opened small{color:#fff}
+  .hint{text-align:center;font-style:italic;color:var(--gold);font-size:17px;padding:0 16px}
+  .modal{position:fixed;inset:0;background:rgba(10,8,25,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+  .modal.show{display:flex}
+  .card{background:var(--paper);color:#2d2540;border-radius:4px;max-width:460px;width:100%;padding:28px 24px 24px;
+    box-shadow:0 0 0 1px var(--gold),0 0 0 7px var(--paper),0 0 0 8px var(--gold),0 20px 50px rgba(0,0,0,.6);
+    animation:pop .4s ease;max-height:90vh;overflow:auto;margin:8px}
+  @keyframes pop{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+  .card .day{text-align:center;font-size:12px;letter-spacing:.35em;text-transform:uppercase;color:#9a8247}
+  .card .spruch{font-size:22px;line-height:1.5;text-align:center;margin:14px 4px 20px;font-style:italic}
+  .card .spruch.lang{text-align:left;font-size:19px;font-style:normal;line-height:1.6}
+  .cimg{display:block;width:100%;box-shadow:0 6px 18px rgba(60,40,10,.25)}
+  .card button{display:block;margin:16px auto 0;background:transparent;border:1px solid var(--gold);color:#6b5528;
+    padding:10px 28px;font:600 15px "Cormorant Garamond",Georgia,serif;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:.2s}
+  .card button:hover{background:var(--gold);color:#fff}
+  .msg{font-size:14px;text-align:center;color:#7b7192;margin-top:8px;font-style:italic}
+  #app{display:none}
+  #lock{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:22px;color:#d9d0bd}
+  #lock input{font:20px "Cormorant Garamond",Georgia,serif;padding:10px 14px;border:1px solid #c9a96a;background:rgba(255,255,255,.08);color:#fff;text-align:center;border-radius:4px;width:240px}
+  #lock button{font:600 15px "Cormorant Garamond",Georgia,serif;letter-spacing:.18em;text-transform:uppercase;background:transparent;border:1px solid #c9a96a;color:#e6d3a3;padding:10px 28px;cursor:pointer}
+  #err{font-size:16px;color:#e0a0a0;min-height:20px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="lock"><svg viewBox="0 0 150 76" fill="none" stroke-width="3.2" stroke-linecap="round" width="120"><path d="M10 72A65 65 0 0 1 140 72" stroke="#b5485d"/><path d="M18 72A57 57 0 0 1 132 72" stroke="#c97b3d"/><path d="M26 72A49 49 0 0 1 124 72" stroke="#c2a23f"/><path d="M34 72A41 41 0 0 1 116 72" stroke="#5f8f6b"/><path d="M42 72A33 33 0 0 1 108 72" stroke="#4a7fa0"/><path d="M50 72A25 25 0 0 1 100 72" stroke="#6a5a9e"/></svg><p>Bitte gib das Passwort ein</p><input id="pw" type="password" autocomplete="off" placeholder="Passwort"><button id="go">Öffnen</button><div id="err"></div></div><div id="app"><header>
+  <svg class="arc" viewBox="0 0 150 76" fill="none" stroke-width="3.2" stroke-linecap="round">
+    <path d="M10 72A65 65 0 0 1 140 72" stroke="#b5485d"/>
+    <path d="M18 72A57 57 0 0 1 132 72" stroke="#c97b3d"/>
+    <path d="M26 72A49 49 0 0 1 124 72" stroke="#c2a23f"/>
+    <path d="M34 72A41 41 0 0 1 116 72" stroke="#5f8f6b"/>
+    <path d="M42 72A33 33 0 0 1 108 72" stroke="#4a7fa0"/>
+    <path d="M50 72A25 25 0 0 1 100 72" stroke="#6a5a9e"/>
+  </svg>
+  <div class="eyebrow">Advent 2026</div>
+  <h1 id="h1"></h1>
+  <div class="orn"></div>
+  <p>Vierundzwanzig Türchen bis Weihnachten. Hinter jedem wartet ein Gedanke und ein Gutschein, den du bei mir einlösen darfst.</p>
+</header>
+<div class="grid" id="grid"></div>
+<p class="hint" id="hint"></p>
+</div><div class="modal" id="modal"><div class="card" id="card"></div></div>
+
+<script>
+// ===== HIER BEARBEITEN: Spruch und Gutschein pro Tag =====
+// Das sind Entwürfe zum Anpassen.
+let TUERCHEN=null,META={};const ENC={"s":"yBC3E47cqrFZm5jAKnAqHg==","i":"l+gW9sPgabmg8FsT","c":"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","n":600000};
+const FARBEN=["#b5485d","#c97b3d","#b8962f","#5f8f6b","#4a7fa0","#6a5a9e","#9a4a7d"];
+const ADVENT_JAHR = 2026;
+const TEST = location.hash === "#test";
+const KEY = "suesschen-advent-"+ADVENT_JAHR;
+let opened = [];
+try { opened = JSON.parse(localStorage.getItem(KEY)||"[]"); } catch(e){}
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(opened)); }catch(e){} };
+function isUnlocked(n){ return TEST || new Date() >= new Date(ADVENT_JAHR,11,n); }
+const col = n => FARBEN[(n-1)%7];
+
+const grid = document.getElementById("grid");
+function render(){
+  grid.innerHTML = "";
+  for(let n=1;n<=24;n++){
+    const b = document.createElement("button");
+    const un = isUnlocked(n), op = opened.includes(n);
+    b.className = "door"+(un?"":" locked")+(op?" opened":"");
+    b.style.setProperty("--c",col(n));
+    b.innerHTML = n + (op?"<small>✓</small>":(un?"":"<small>·</small>"));
+    b.onclick = () => openDoor(n);
+    grid.appendChild(b);
+  }
+  const next=[...Array(24).keys()].map(i=>i+1).find(n=>!isUnlocked(n));
+  document.getElementById("hint").textContent = TEST ? "Testmodus: alle Türchen offen." :
+    next ? "Das nächste Türchen öffnet sich am "+next+". Dezember." : "Alle Türchen sind offen. Frohe Weihnachten.";
+}
+const modal=document.getElementById("modal"), card=document.getElementById("card");
+function esc(t){return t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+
+function wrap(ctx,text,x,y,maxW,lh){
+  const words=text.split(" ");let line="";
+  for(const w of words){
+    const t=line?line+" "+w:w;
+    if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,y);line=w;y+=lh;} else line=t;
+  }
+  ctx.fillText(line,x,y);return y;
+}
+function lines(ctx,text,maxW){
+  const out=[];let line="";
+  for(const w of text.split(" ")){const t=line?line+" "+w:w;
+    if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w;}else line=t;}
+  out.push(line);return out;
+}
+const SERIF='"Cormorant Garamond",Georgia,serif';
+function corner(x,cx,cy,sx,sy,c){
+  x.save();x.translate(cx,cy);x.scale(sx,sy);x.strokeStyle=c;x.lineWidth=3;
+  x.beginPath();x.moveTo(0,70);x.lineTo(0,0);x.lineTo(70,0);x.stroke();
+  x.lineWidth=1.5;x.beginPath();x.moveTo(12,58);x.lineTo(12,12);x.lineTo(58,12);x.stroke();
+  x.fillStyle=c;x.beginPath();x.arc(24,24,4,0,7);x.fill();x.restore();
+}
+function couponURL(n){
+  const t=TUERCHEN[n-1],c=col(n),GOLD="#b8955a";
+  const W=1200,H=760,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const x=cv.getContext("2d");
+  const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#fbf6ea");bg.addColorStop(1,"#f3ead6");
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  // linke Farbleiste mit dezentem Muster
+  const side=x.createLinearGradient(0,0,0,H);side.addColorStop(0,c);side.addColorStop(1,"#1a1530");
+  x.fillStyle=side;x.fillRect(0,0,230,H);
+  x.strokeStyle="rgba(255,255,255,.14)";x.lineWidth=2;
+  for(let i=0;i<7;i++){x.beginPath();x.arc(115,H+40,150+i*34,Math.PI,2*Math.PI);x.stroke();}
+  x.fillStyle="#fff";x.textAlign="center";
+  x.font="500 28px "+SERIF;x.fillText("Nº",115,250);
+  x.font="500 150px "+SERIF;x.fillText(String(n).padStart(2,"0"),115,385);
+  x.font="500 26px "+SERIF;x.fillText("DEZEMBER",115,435);
+  x.fillStyle="rgba(255,255,255,.55)";x.fillRect(75,470,80,2);
+  x.font="italic 24px "+SERIF;x.fillText("Advent",115,515);x.fillText("2026",115,548);
+  // goldener Doppelrahmen
+  x.strokeStyle=GOLD;x.lineWidth=3;x.strokeRect(262,34,W-296,H-68);
+  x.lineWidth=1;x.strokeRect(274,46,W-320,H-92);
+  corner(x,274,46,1,1,GOLD);corner(x,W-34,46,-1,1,GOLD);corner(x,274,H-46,1,-1,GOLD);corner(x,W-34,H-46,-1,-1,GOLD);
+  // kleiner Regenbogen
+  const cx=746;
+  ["#b5485d","#c97b3d","#c2a23f","#5f8f6b","#4a7fa0","#6a5a9e"].forEach((k,i)=>{
+    x.strokeStyle=k;x.lineWidth=5;x.beginPath();x.arc(cx,150,46-i*6.5,Math.PI,2*Math.PI);x.stroke();});
+  // Titel
+  x.fillStyle=GOLD;x.font="600 30px "+SERIF;
+  x.letterSpacing="10px";x.fillText("GUTSCHEIN",cx+5,205);x.letterSpacing="0px";
+  x.fillStyle="#6b5a3a";x.font="italic 40px "+SERIF;x.fillText(META.to,cx,262);
+  x.fillStyle=GOLD;x.fillRect(cx-60,288,120,2);
+  // Haupttext, vertikal zentriert im freien Bereich
+  x.fillStyle="#2d2540";
+  let fs=50,lh=64,ls;
+  do{x.font="500 "+fs+"px "+SERIF;ls=lines(x,t.g,W-470);if(ls.length*lh>270){fs-=3;lh-=4;}}while(ls.length*lh>270&&fs>30);
+  let y=330+(300-ls.length*lh)/2+lh*0.7;
+  ls.forEach((L,i)=>x.fillText(L,cx,y+i*lh));
+  // Fuß
+  x.fillStyle="#8a7a5a";x.font="italic 26px "+SERIF;
+  x.fillText("Einzulösen beim nächsten Treffen. Zeig mir einfach diese Karte.",cx,H-118);
+  x.fillStyle=c;x.font="italic 600 34px "+SERIF;x.fillText(META.from,cx,H-72);
+  return cv.toDataURL("image/png");
+}
+async function downloadCoupon(n){
+  const m=document.getElementById("msg");
+  const hint="Speichern geht hier gerade nicht. Halte das Bild gedrückt (oder Rechtsklick) und speichere es so.";
+  try{
+    const dl=(window.claude&&claude.use)?await claude.use("downloads"):null;
+    if(!dl){
+      const a=document.createElement("a");a.href=couponURL(n);a.download="Gutschein-"+n+".png";
+      document.body.appendChild(a);a.click();a.remove();
+      if(m)m.textContent="Falls nichts gespeichert wurde: Bild gedrückt halten (oder Rechtsklick) und speichern.";return; }
+    const blob=await new Promise(r=>{const c=document.createElement("canvas");
+      const img=new Image();img.onload=()=>{c.width=img.width;c.height=img.height;c.getContext("2d").drawImage(img,0,0);c.toBlob(r,"image/png");};
+      img.src=couponURL(n);});
+    await dl.save({filename:"Gutschein-"+n+".png",data:blob});
+    if(m)m.textContent="Gutschein gespeichert.";
+  }catch(err){
+    if(m)m.textContent=(err&&err.code==="declined")?"":hint;
+  }
+}
+function openDoor(n){
+  if(!isUnlocked(n)){
+    card.innerHTML='<div class="day">Noch nicht</div><div class="spruch">Dieses Türchen öffnet sich am '+n+'. Dezember. Ein kleines bisschen Geduld, '+META.wait+'.</div><button onclick="closeModal()">Okay</button>';
+    modal.classList.add("show");return;
+  }
+  const t=TUERCHEN[n-1];
+  const txt=esc(t.s).replace(/\n/g,"<br>");
+  card.innerHTML=
+    '<div class="day">Türchen '+n+'</div>'+
+    '<div class="spruch'+(t.l?' lang':'')+'">'+(t.l?'':'„')+txt+(t.l?'':'“')+'</div>'+
+    '<img class="cimg" alt="Gutschein" src="'+couponURL(n)+'">'+
+    '<button onclick="downloadCoupon('+n+')">Gutschein speichern</button>'+
+    '<div class="msg" id="msg"></div>'+
+    '<button onclick="closeModal()">Schließen</button>';
+  modal.classList.add("show");
+  if(!opened.includes(n)){opened.push(n);save();}
+  render();
+}
+function closeModal(){modal.classList.remove("show");}
+modal.addEventListener("click",e=>{if(e.target===modal)closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+window.addEventListener("hashchange",()=>location.reload());
+(document.fonts&&document.fonts.load?Promise.all([document.fonts.load('500 40px "Cormorant Garamond"'),document.fonts.load('italic 40px "Cormorant Garamond"'),document.fonts.load('600 40px "Cormorant Garamond"')]).catch(()=>{}):Promise.resolve()).then(render);
+render();
+
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(pw){
+  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(ENC.s),iterations:ENC.n,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(ENC.i)},k,b64(ENC.c));
+  const O=JSON.parse(new TextDecoder().decode(pt));TUERCHEN=O.t;META=O;document.getElementById('h1').textContent=O.h1;
+  document.getElementById("lock").style.display="none";
+  document.getElementById("app").style.display="block";
+  render();
+}
+async function tryPw(pw,auto){
+  const err=document.getElementById("err");
+  err.textContent=auto?"":"Einen Moment ...";
+  try{ await unlock(pw); try{localStorage.setItem("suesschen-pw",pw);}catch(e){} }
+  catch(e){ err.textContent=auto?"":"Das Passwort stimmt leider nicht."; try{localStorage.removeItem("suesschen-pw");}catch(x){} }
+}
+document.getElementById("go").onclick=()=>tryPw(document.getElementById("pw").value.trim(),false);
+document.getElementById("pw").addEventListener("keydown",e=>{if(e.key==="Enter")tryPw(e.target.value.trim(),false);});
+try{const p=localStorage.getItem("suesschen-pw");if(p)tryPw(p,true);}catch(e){}
+</script>
+</body>
+</html>
